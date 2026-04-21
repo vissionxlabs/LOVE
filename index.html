@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fff0f5;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            touch-action: none; /* لمنع التمرير في الجوال أثناء السحب */
+        }
+
+        #container { text-align: center; }
+
+        /* الصندوق */
+        #box {
+            width: 200px;
+            height: 160px;
+            background: #cd853f;
+            border: 4px solid #8b4513;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        #keyhole {
+            width: 25px;
+            height: 40px;
+            background: #333;
+            clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+            border-radius: 50% 50% 0 0;
+            margin-top: 10px;
+        }
+
+        /* المفتاح التفاعلي */
+        #key {
+            width: 60px;
+            height: 60px;
+            font-size: 50px;
+            position: absolute;
+            cursor: grab;
+            user-select: none;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* موقعه الابتدائي */
+            top: 70%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #key:active { cursor: grabbing; }
+
+        /* منطقة السؤال */
+        #question-area {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .buttons { margin-top: 30px; height: 50px; position: relative; }
+
+        button {
+            padding: 12px 30px;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+
+        #yesBtn { background-color: #ff1493; color: white; }
+        #noBtn { background-color: #888; color: white; position: absolute; }
+
+        /* شاشة النهاية */
+        #success-screen {
+            display: none;
+            text-align: center;
+        }
+
+        #success-screen img {
+            width: 250px;
+            border-radius: 20px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="container">
+        <div id="stage-1">
+            <div id="box">
+                <span style="color: white; font-weight: bold;">افتحني يا قمر</span>
+                <div id="keyhole"></div>
+            </div>
+            <div id="key">🔑</div>
+        </div>
+
+        <div id="question-area">
+            <h1>مش هتنزلي اشوفك بقا</h1>
+            <div class="buttons">
+                <button id="yesBtn">ايوه</button>
+                <button id="noBtn">لا </button>
+            </div>
+        </div>
+
+        <div id="success-screen">
+            <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExcG9zNWF1OHZrNmMyajZvcXpsdXM3eGZpZnJpeGRmb2Nia3o2dGY3aCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/TuzapHXMWdxVS/giphy.gif" alt="احتفال">
+        </div>
+    </div>
+
+    <script>
+        const key = document.getElementById('key');
+        const keyhole = document.getElementById('keyhole');
+        const stage1 = document.getElementById('stage-1');
+        const questionArea = document.getElementById('question-area');
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const successScreen = document.getElementById('success-screen');
+
+        let isDragging = false;
+
+        // دالة تتبع حركة الماوس أو اللمس
+        const onMove = (e) => {
+            if (!isDragging) return;
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            key.style.left = clientX + 'px';
+            key.style.top = clientY + 'px';
+
+            // فحص التصادم مع ثقب القفل
+            const keyRect = key.getBoundingClientRect();
+            const holeRect = keyhole.getBoundingClientRect();
+
+            if (!(keyRect.right < holeRect.left ||
+                keyRect.left > holeRect.right ||
+                keyRect.bottom < holeRect.top ||
+                keyRect.top > holeRect.bottom)) {
+
+                isDragging = false;
+                stage1.style.display = 'none';
+                questionArea.style.display = 'block';
+            }
+        };
+
+        key.addEventListener('mousedown', () => isDragging = true);
+        key.addEventListener('touchstart', () => isDragging = true);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('touchmove', onMove);
+        window.addEventListener('mouseup', () => isDragging = false);
+        window.addEventListener('touchend', () => isDragging = false);
+
+        // هروب زر "لا"
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', moveNoButton);
+
+        function moveNoButton() {
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 50);
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+            noBtn.style.position = 'fixed';
+        }
+
+        // عند الضغط على نعم
+        yesBtn.addEventListener('click', () => {
+            questionArea.style.display = 'none';
+            successScreen.style.display = 'block';
+            document.body.style.backgroundColor = '#ffd700'; // تغيير لون الخلفية للذهبي
+        });
+    </script>
+</body>
+</html>
